@@ -1,0 +1,552 @@
+[
+  {
+    "id": "NI-S01",
+    "branch": "no_internet",
+    "description": "I tripped near the router earlier and now none of its lights are on and nothing in the house can connect.",
+    "answers": {
+      "router_lights_on": "no",
+      "other_devices_online": "no",
+      "using_ethernet_cable": "no",
+      "can_open_router_page": "no"
+    },
+    "expected_fault": "router_down"
+  },
+  {
+    "id": "NI-S02",
+    "branch": "no_internet",
+    "description": "My wired desktop PC has no internet even though my phone works on Wi-Fi, and the little link light at the Ethernet port is dark.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "yes",
+      "using_ethernet_cable": "yes",
+      "ethernet_link_light_on": "no",
+      "can_open_router_page": "no",
+      "ip_starts_with_169": "no",
+      "ip_conflict_warning": "no"
+    },
+    "expected_fault": "bad_cable"
+  },
+  {
+    "id": "NI-S03",
+    "branch": "no_internet",
+    "description": "Websites won't load by name in Chrome, yet I can open 192.168.1.1 and pinging 8.8.8.8 works.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "no",
+      "using_ethernet_cable": "yes",
+      "ethernet_link_light_on": "yes",
+      "can_open_router_page": "yes",
+      "can_load_by_ip_or_ping_ip": "yes",
+      "isp_status_shows_outage": "no",
+      "ip_starts_with_169": "no",
+      "ip_conflict_warning": "no"
+    },
+    "expected_fault": "dns_failure"
+  },
+  {
+    "id": "NI-S04",
+    "branch": "no_internet",
+    "description": "Nothing in the house can get online. Router lights are on, 192.168.1.1 opens, and our ISP app reports an outage in the area.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "no",
+      "using_ethernet_cable": "no",
+      "can_open_router_page": "yes",
+      "can_load_by_ip_or_ping_ip": "no",
+      "isp_status_shows_outage": "yes"
+    },
+    "expected_fault": "isp_outage"
+  },
+  {
+    "id": "NI-S05",
+    "branch": "no_internet",
+    "description": "My laptop says 'No internet' while my phone works on the same Wi-Fi, and ipconfig shows an address starting with 169.254.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "yes",
+      "using_ethernet_cable": "no",
+      "can_open_router_page": "no",
+      "ip_starts_with_169": "yes",
+      "ip_conflict_warning": "no"
+    },
+    "expected_fault": "dhcp_failure"
+  },
+  {
+    "id": "NI-S06",
+    "branch": "no_internet",
+    "description": "My PC cannot connect while my phone is online, and Windows showed a duplicate IP warning. I'm not sure about router pages or Ethernet link lights.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "yes",
+      "using_ethernet_cable": "yes",
+      "ethernet_link_light_on": "not_sure",
+      "can_open_router_page": "not_sure",
+      "ip_starts_with_169": "no",
+      "ip_conflict_warning": "yes"
+    },
+    "expected_fault": "ip_conflict"
+  },
+  {
+    "id": "NI-S07",
+    "branch": "no_internet",
+    "description": "None of our devices can reach websites and the router's WAN light is blinking red, though I'm not sure how to open the router settings page or ping an IP.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "no",
+      "using_ethernet_cable": "no",
+      "can_open_router_page": "not_sure",
+      "can_load_by_ip_or_ping_ip": "not_sure",
+      "isp_status_shows_outage": "yes"
+    },
+    "expected_fault": "isp_outage"
+  },
+  {
+    "id": "NI-S08",
+    "branch": "no_internet",
+    "description": "My wired desktop won't get online while my phone works on Wi-Fi. The Ethernet link light looks dark and Windows also reported a 169.254 address.",
+    "answers": {
+      "router_lights_on": "yes",
+      "other_devices_online": "yes",
+      "using_ethernet_cable": "yes",
+      "ethernet_link_light_on": "no",
+      "can_open_router_page": "no",
+      "ip_starts_with_169": "yes",
+      "ip_conflict_warning": "no"
+    },
+    "expected_fault": "bad_cable",
+    "acceptable_faults": ["bad_cable", "dhcp_failure"]
+  },
+  {
+    "id": "SN-S01",
+    "branch": "slow_network",
+    "description": "Every phone and computer on our Wi-Fi is crawling right now even near the router because someone is downloading a huge game and streaming 4K video.",
+    "answers": {
+      "other_devices_also_slow": "yes",
+      "faster_near_router_or_wired": "no",
+      "heavy_downloads_or_streams": "yes",
+      "slow_at_peak_hours": "no",
+      "using_vpn_or_proxy": "no",
+      "router_not_restarted_recently": "no"
+    },
+    "expected_fault": "bandwidth_saturation"
+  },
+  {
+    "id": "SN-S02",
+    "branch": "slow_network",
+    "description": "Every evening between 7 and 11 PM all our devices slow down even over Ethernet, and nobody is downloading large files.",
+    "answers": {
+      "other_devices_also_slow": "yes",
+      "faster_near_router_or_wired": "no",
+      "heavy_downloads_or_streams": "no",
+      "slow_at_peak_hours": "yes",
+      "using_vpn_or_proxy": "no",
+      "router_not_restarted_recently": "no"
+    },
+    "expected_fault": "isp_congestion_or_throttling"
+  },
+  {
+    "id": "SN-S03",
+    "branch": "slow_network",
+    "description": "Only my work laptop stutters on video calls and web pages pause before loading; my phone is fast. My corporate VPN is turned on.",
+    "answers": {
+      "other_devices_also_slow": "no",
+      "faster_near_router_or_wired": "no",
+      "high_packet_loss_or_latency": "yes",
+      "using_vpn_or_proxy": "yes",
+      "many_browser_tabs_or_apps": "no"
+    },
+    "expected_fault": "vpn_or_proxy_overhead"
+  },
+  {
+    "id": "SN-S04",
+    "branch": "slow_network",
+    "description": "My laptop is slow in the back bedroom while my phone in the living room is fast, and moving next to the router makes speed jump back up.",
+    "answers": {
+      "other_devices_also_slow": "no",
+      "faster_near_router_or_wired": "yes",
+      "using_vpn_or_proxy": "no",
+      "many_browser_tabs_or_apps": "no",
+      "high_packet_loss_or_latency": "no"
+    },
+    "expected_fault": "weak_wifi_throughput"
+  },
+  {
+    "id": "SN-S05",
+    "branch": "slow_network",
+    "description": "Only my computer feels sluggish online while other devices are fine; I'm not on a VPN, but I have 40 browser tabs and OneDrive syncing a big folder.",
+    "answers": {
+      "other_devices_also_slow": "no",
+      "faster_near_router_or_wired": "no",
+      "using_vpn_or_proxy": "no",
+      "many_browser_tabs_or_apps": "yes",
+      "high_packet_loss_or_latency": "no"
+    },
+    "expected_fault": "background_sync_saturation"
+  },
+  {
+    "id": "SN-S06",
+    "branch": "slow_network",
+    "description": "All devices have been sluggish even next to the router. Nobody is downloading anything and we haven't rebooted the router in months; not sure if evenings are worse.",
+    "answers": {
+      "other_devices_also_slow": "yes",
+      "faster_near_router_or_wired": "no",
+      "heavy_downloads_or_streams": "no",
+      "slow_at_peak_hours": "not_sure",
+      "router_not_restarted_recently": "yes"
+    },
+    "expected_fault": "router_buffer_bloat"
+  },
+  {
+    "id": "SN-S07",
+    "branch": "slow_network",
+    "description": "Video calls stutter on my laptop while my corporate VPN is active; I'm not sure if other devices are slow or if moving closer to the router changes anything.",
+    "answers": {
+      "other_devices_also_slow": "not_sure",
+      "faster_near_router_or_wired": "not_sure",
+      "high_packet_loss_or_latency": "yes",
+      "using_vpn_or_proxy": "yes",
+      "many_browser_tabs_or_apps": "no"
+    },
+    "expected_fault": "vpn_or_proxy_overhead"
+  },
+  {
+    "id": "SN-S08",
+    "branch": "slow_network",
+    "description": "All devices are slow at 9 PM right now even next to the router, and my brother is also downloading a massive game patch.",
+    "answers": {
+      "other_devices_also_slow": "yes",
+      "faster_near_router_or_wired": "no",
+      "heavy_downloads_or_streams": "yes",
+      "slow_at_peak_hours": "yes",
+      "router_not_restarted_recently": "no"
+    },
+    "expected_fault": "bandwidth_saturation",
+    "acceptable_faults": ["bandwidth_saturation", "isp_congestion_or_throttling"]
+  },
+  {
+    "id": "WI-S01",
+    "branch": "wifi_issues",
+    "description": "My laptop in the upstairs office only shows 1 bar through thick concrete walls and keeps dropping, while phones downstairs stay connected.",
+    "answers": {
+      "wifi_signal_bars_low": "yes",
+      "far_from_router_or_thick_walls": "yes",
+      "drops_on_all_devices": "no",
+      "drops_after_sleep_or_idle": "no",
+      "wifi_adapter_disappears": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "weak_wifi_signal"
+  },
+  {
+    "id": "WI-S02",
+    "branch": "wifi_issues",
+    "description": "Everyone in the apartment loses Wi-Fi on our 2.4 GHz network whenever the microwave runs, though the router itself stays cool and doesn't reboot.",
+    "answers": {
+      "drops_on_all_devices": "yes",
+      "using_24ghz_band": "yes",
+      "router_feels_hot_or_reboots": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "wifi_channel_interference"
+  },
+  {
+    "id": "WI-S03",
+    "branch": "wifi_issues",
+    "description": "All phones and laptops drop together and the router feels very hot with its lights blinking like it's restarting.",
+    "answers": {
+      "drops_on_all_devices": "yes",
+      "router_feels_hot_or_reboots": "yes",
+      "using_24ghz_band": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "router_hardware_or_overheating"
+  },
+  {
+    "id": "WI-S04",
+    "branch": "wifi_issues",
+    "description": "Only my laptop disconnects, and when it drops the Wi-Fi icon disappears completely and lists no networks until I reboot.",
+    "answers": {
+      "drops_on_all_devices": "no",
+      "wifi_adapter_disappears": "yes",
+      "wifi_signal_bars_low": "no",
+      "drops_after_sleep_or_idle": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "driver_problem"
+  },
+  {
+    "id": "WI-S05",
+    "branch": "wifi_issues",
+    "description": "My laptop stays fine for other devices, has full bars, and only drops Wi-Fi right after waking up from sleep.",
+    "answers": {
+      "drops_on_all_devices": "no",
+      "drops_after_sleep_or_idle": "yes",
+      "wifi_signal_bars_low": "no",
+      "wifi_adapter_disappears": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "wifi_power_saving_disconnect"
+  },
+  {
+    "id": "WI-S06",
+    "branch": "wifi_issues",
+    "description": "My tablet keeps disconnecting and prompting 'incorrect password'; I'm not sure whether other devices drop or what band we use.",
+    "answers": {
+      "wifi_password_rejected": "yes",
+      "drops_on_all_devices": "not_sure",
+      "using_24ghz_band": "not_sure",
+      "wifi_signal_bars_low": "no"
+    },
+    "expected_fault": "wifi_auth_mismatch"
+  },
+  {
+    "id": "WI-S07",
+    "branch": "wifi_issues",
+    "description": "My bedroom PC shows 1 bar through brick walls and drops often. Other devices seem fine, though I'm not sure if they ever drop.",
+    "answers": {
+      "wifi_signal_bars_low": "yes",
+      "far_from_router_or_thick_walls": "yes",
+      "drops_on_all_devices": "not_sure",
+      "drops_after_sleep_or_idle": "no",
+      "wifi_adapter_disappears": "no",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "weak_wifi_signal"
+  },
+  {
+    "id": "WI-S08",
+    "branch": "wifi_issues",
+    "description": "All devices keep dropping on our 2.4 GHz network, and the router also feels warm and blinks as if resetting.",
+    "answers": {
+      "drops_on_all_devices": "yes",
+      "using_24ghz_band": "yes",
+      "router_feels_hot_or_reboots": "yes",
+      "wifi_password_rejected": "no"
+    },
+    "expected_fault": "router_hardware_or_overheating",
+    "acceptable_faults": ["router_hardware_or_overheating", "wifi_channel_interference"]
+  },
+  {
+    "id": "PB-S01",
+    "branch": "pc_wont_boot",
+    "description": "Nothing happens when I press the power button—no fans, no lights. I already tested the wall outlet with a lamp and confirmed the cord and PSU switch are on.",
+    "answers": {
+      "fans_or_lights_turn_on": "no",
+      "power_outlet_and_cord_tested": "yes"
+    },
+    "expected_fault": "psu_failure"
+  },
+  {
+    "id": "PB-S02",
+    "branch": "pc_wont_boot",
+    "description": "My PC won't power on at all (no fans or lights), and I haven't checked the wall outlet or power cord yet.",
+    "answers": {
+      "fans_or_lights_turn_on": "no",
+      "power_outlet_and_cord_tested": "no"
+    },
+    "expected_fault": "power_cord_or_outlet_issue"
+  },
+  {
+    "id": "PB-S03",
+    "branch": "pc_wont_boot",
+    "description": "The PC fans and case lights turn on, but the screen is completely blank and I haven't checked if the monitor power or HDMI cable is seated properly.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "no",
+      "monitor_cable_and_power_ok": "no"
+    },
+    "expected_fault": "monitor_or_display_cable_issue"
+  },
+  {
+    "id": "PB-S04",
+    "branch": "pc_wont_boot",
+    "description": "Fans spin and the monitor is powered and plugged into the GPU, yet the screen stays blank and the motherboard gives repeated beep codes.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "no",
+      "monitor_cable_and_power_ok": "yes",
+      "beeps_or_diagnostic_leds": "yes",
+      "ram_recently_touched_or_bsod": "no"
+    },
+    "expected_fault": "ram_fault"
+  },
+  {
+    "id": "PB-S05",
+    "branch": "pc_wont_boot",
+    "description": "The PC shows the BIOS/brand logo fine, then stops with 'Operating System Not Found' and loops without any strange drive noises.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "yes",
+      "os_boot_error_or_loop": "yes",
+      "clicking_noise_from_drive": "no"
+    },
+    "expected_fault": "corrupted_os_or_bootloader"
+  },
+  {
+    "id": "PB-S06",
+    "branch": "pc_wont_boot",
+    "description": "The PC powers on to the brand logo and there's a loud clicking noise from inside the case; I'm not sure if an OS error appears before it freezes.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "yes",
+      "os_boot_error_or_loop": "not_sure",
+      "clicking_noise_from_drive": "yes"
+    },
+    "expected_fault": "failing_storage_drive"
+  },
+  {
+    "id": "PB-S07",
+    "branch": "pc_wont_boot",
+    "description": "After moving my desk, the PC turns on with fans spinning and a black screen. The monitor cable is fine, I didn't hear beeps, and I'm not sure if a RAM stick came loose.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "no",
+      "monitor_cable_and_power_ok": "yes",
+      "beeps_or_diagnostic_leds": "no",
+      "ram_recently_touched_or_bsod": "not_sure"
+    },
+    "expected_fault": "ram_fault"
+  },
+  {
+    "id": "PB-S08",
+    "branch": "pc_wont_boot",
+    "description": "After the BIOS logo, the PC shows 'No Bootable Device' AND I hear repeated clicking noises coming from the drive.",
+    "answers": {
+      "fans_or_lights_turn_on": "yes",
+      "display_shows_bios_or_logo": "yes",
+      "os_boot_error_or_loop": "yes",
+      "clicking_noise_from_drive": "yes"
+    },
+    "expected_fault": "failing_storage_drive",
+    "acceptable_faults": ["failing_storage_drive", "corrupted_os_or_bootloader"]
+  },
+  {
+    "id": "PS-S01",
+    "branch": "pc_slow_or_freezing",
+    "description": "My laptop fans roar loudly and the bottom gets burning hot during games or video calls, and performance drops sharply.",
+    "answers": {
+      "fans_loud_and_pc_hot": "yes",
+      "slow_under_heavy_load": "yes",
+      "disk_space_under_10_percent": "no",
+      "disk_usage_near_100_percent": "no",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "overheating"
+  },
+  {
+    "id": "PS-S02",
+    "branch": "pc_slow_or_freezing",
+    "description": "My main C: drive has less than 10% free space left and Task Manager shows Disk usage pinned at 100%.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "yes",
+      "disk_usage_near_100_percent": "yes",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "disk_full"
+  },
+  {
+    "id": "PS-S03",
+    "branch": "pc_slow_or_freezing",
+    "description": "My PC is sluggish immediately after booting before I open anything, and Task Manager shows RAM usage at 95%.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "no",
+      "disk_usage_near_100_percent": "no",
+      "ram_usage_near_100_percent": "yes",
+      "slow_right_after_startup": "yes",
+      "unknown_popups_or_high_cpu": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "ram_exhaustion_or_startup_bloat"
+  },
+  {
+    "id": "PS-S04",
+    "branch": "pc_slow_or_freezing",
+    "description": "Weird pop-ups and browser redirects keep appearing and an unfamiliar process is using lots of CPU.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "no",
+      "disk_usage_near_100_percent": "no",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "yes",
+      "slow_right_after_startup": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "malware"
+  },
+  {
+    "id": "PS-S05",
+    "branch": "pc_slow_or_freezing",
+    "description": "My older desktop with a mechanical HDD freezes for 20 seconds at a time with Disk at 100%, even though over half the drive is free.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "no",
+      "disk_usage_near_100_percent": "yes",
+      "freezes_with_hdd_or_clicks": "yes",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no"
+    },
+    "expected_fault": "slow_or_failing_hdd"
+  },
+  {
+    "id": "PS-S06",
+    "branch": "pc_slow_or_freezing",
+    "description": "My laptop slows down during video calls and the fans are loud and hot, though I'm not sure what Task Manager shows for Disk or RAM.",
+    "answers": {
+      "fans_loud_and_pc_hot": "yes",
+      "slow_under_heavy_load": "yes",
+      "disk_space_under_10_percent": "no",
+      "disk_usage_near_100_percent": "not_sure",
+      "ram_usage_near_100_percent": "not_sure",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "overheating"
+  },
+  {
+    "id": "PS-S07",
+    "branch": "pc_slow_or_freezing",
+    "description": "Windows warned me my main drive has under 10% free space, though I'm not sure if Task Manager shows 100% disk usage.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "yes",
+      "disk_usage_near_100_percent": "not_sure",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no",
+      "freezes_with_hdd_or_clicks": "no"
+    },
+    "expected_fault": "disk_full"
+  },
+  {
+    "id": "PS-S08",
+    "branch": "pc_slow_or_freezing",
+    "description": "My old HDD laptop has under 10% free space, Task Manager shows 100% disk usage, and the system freezes for 15 seconds at a time.",
+    "answers": {
+      "fans_loud_and_pc_hot": "no",
+      "slow_under_heavy_load": "no",
+      "disk_space_under_10_percent": "yes",
+      "disk_usage_near_100_percent": "yes",
+      "freezes_with_hdd_or_clicks": "yes",
+      "ram_usage_near_100_percent": "no",
+      "unknown_popups_or_high_cpu": "no",
+      "slow_right_after_startup": "no"
+    },
+    "expected_fault": "disk_full",
+    "acceptable_faults": ["disk_full", "slow_or_failing_hdd"]
+  }
+]

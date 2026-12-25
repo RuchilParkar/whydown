@@ -1,0 +1,153 @@
+{
+  "branch": "no_internet",
+  "questions": {
+    "router_lights_on": "Are the power and status lights on your router lit up?",
+    "other_devices_online": "Can other devices (like your phone) access the internet on this same network?",
+    "using_ethernet_cable": "Is your computer connected to the router with a physical Ethernet cable?",
+    "ethernet_link_light_on": "Is the small link light glowing where the Ethernet cable plugs into your computer or router?",
+    "can_open_router_page": "Can you open your router's settings page in a browser (for example, 192.168.1.1 or 192.168.0.1)?",
+    "ip_starts_with_169": "Does your computer show an IP address starting with 169.254 (or say 'No valid IP configuration')?",
+    "can_load_by_ip_or_ping_ip": "Can you reach a known IP address like 8.8.8.8 (for example via ping), even though website names fail?",
+    "isp_status_shows_outage": "Does your internet provider's app or outage map report an outage in your area, or is the router's Internet/WAN light red or blinking?",
+    "ip_conflict_warning": "Did your computer show a 'duplicate IP address' or 'IP address conflict' warning?"
+  },
+  "rules": [
+    {
+      "id": "NI-01",
+      "description": "Router lights and accessible admin page show the local network and router are functioning.",
+      "if": [
+        {"fact": "router_lights_on", "value": true},
+        {"fact": "can_open_router_page", "value": true}
+      ],
+      "then": {"fact": "local_network_ok", "value": true, "cf": 0.90},
+      "source": "Common network troubleshooting practice"
+    },
+    {
+      "id": "NI-02",
+      "description": "No lights on the router indicates the router is not receiving power or has failed.",
+      "if": [
+        {"fact": "router_lights_on", "value": false}
+      ],
+      "then": {"fact": "router_has_power", "value": false, "cf": 0.95},
+      "source": "Router hardware troubleshooting guide"
+    },
+    {
+      "id": "NI-03",
+      "description": "An Ethernet connection with no link LED points to a physical layer break.",
+      "if": [
+        {"fact": "using_ethernet_cable", "value": true},
+        {"fact": "ethernet_link_light_on", "value": false}
+      ],
+      "then": {"fact": "physical_link_down", "value": true, "cf": 0.92},
+      "source": "Ethernet physical-layer diagnostics"
+    },
+    {
+      "id": "NI-04",
+      "description": "Working local network plus reachable external IP means internet routing works without domain name resolution.",
+      "if": [
+        {"fact": "local_network_ok", "value": true},
+        {"fact": "can_load_by_ip_or_ping_ip", "value": true}
+      ],
+      "then": {"fact": "upstream_ip_reachable", "value": true, "cf": 0.88},
+      "source": "Microsoft network troubleshooting guide"
+    },
+    {
+      "id": "NI-05",
+      "description": "Local router works while no devices can get online indicates an upstream outage.",
+      "if": [
+        {"fact": "local_network_ok", "value": true},
+        {"fact": "other_devices_online", "value": false}
+      ],
+      "then": {"fact": "network_wide_outage", "value": true, "cf": 0.85},
+      "source": "Common ISP fault isolation practice"
+    },
+    {
+      "id": "NI-06",
+      "description": "Router lacks power or has suffered a hardware power failure.",
+      "if": [
+        {"fact": "router_has_power", "value": false}
+      ],
+      "then": {"fact": "fault", "value": "router_down", "cf": 0.94},
+      "source": "Router hardware troubleshooting guide",
+      "fix": [
+        "Check that the router power adapter is firmly plugged into a working wall outlet.",
+        "Make sure the router's physical power switch is turned on.",
+        "Test a different power outlet or spare compatible power adapter if the lights stay off."
+      ]
+    },
+    {
+      "id": "NI-07",
+      "description": "Physical Ethernet link is down while other devices remain online, isolating the cable or port.",
+      "if": [
+        {"fact": "physical_link_down", "value": true},
+        {"fact": "other_devices_online", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "bad_cable", "cf": 0.90},
+      "source": "Common network troubleshooting practice",
+      "fix": [
+        "Unplug both ends of the Ethernet cable and re-seat them until they click.",
+        "Try a different LAN port on the router.",
+        "Swap the Ethernet cable with a known working Cat5e/Cat6 cable."
+      ]
+    },
+    {
+      "id": "NI-08",
+      "description": "External IP addresses respond while websites fail, indicating DNS resolution failure.",
+      "if": [
+        {"fact": "upstream_ip_reachable", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "dns_failure", "cf": 0.91},
+      "source": "Microsoft network troubleshooting guide",
+      "fix": [
+        "Change your device or router DNS servers to 8.8.8.8 and 1.1.1.1.",
+        "Flush the DNS cache (run 'ipconfig /flushdns' on Windows).",
+        "Restart your browser after updating DNS settings."
+      ]
+    },
+    {
+      "id": "NI-09",
+      "description": "Network-wide outage paired with ISP outage indicators points to an ISP outage.",
+      "if": [
+        {"fact": "network_wide_outage", "value": true},
+        {"fact": "isp_status_shows_outage", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "isp_outage", "cf": 0.93},
+      "source": "Common ISP fault isolation practice",
+      "fix": [
+        "Check your ISP status page or mobile app for confirmed maintenance or outages.",
+        "Power-cycle your modem and router for 60 seconds and check if the WAN light stabilizes.",
+        "Contact your internet service provider if the outage is not listed."
+      ]
+    },
+    {
+      "id": "NI-10",
+      "description": "An APIPA 169.254.x.x address on one device while others work indicates DHCP failure.",
+      "if": [
+        {"fact": "other_devices_online", "value": true},
+        {"fact": "ip_starts_with_169", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "dhcp_failure", "cf": 0.86},
+      "source": "TCP/IP client configuration troubleshooting",
+      "fix": [
+        "Renew the IP lease ('ipconfig /release' followed by 'ipconfig /renew' on Windows).",
+        "Verify the network adapter is set to obtain an IP address automatically (DHCP).",
+        "Restart the router so its DHCP server refreshes available leases."
+      ]
+    },
+    {
+      "id": "NI-11",
+      "description": "Duplicate IP warning on a working network indicates an IP address conflict.",
+      "if": [
+        {"fact": "other_devices_online", "value": true},
+        {"fact": "ip_conflict_warning", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "ip_conflict", "cf": 0.83},
+      "source": "TCP/IP client configuration troubleshooting",
+      "fix": [
+        "Switch your device from a manual static IP back to automatic DHCP.",
+        "If a static IP is required, assign one outside the router's DHCP address pool.",
+        "Restart the router to clear stale ARP/DHCP lease tables."
+      ]
+    }
+  ]
+}

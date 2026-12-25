@@ -1,0 +1,142 @@
+{
+  "branch": "pc_slow_or_freezing",
+  "questions": {
+    "fans_loud_and_pc_hot": "Are the cooling fans spinning loudly and does the computer feel noticeably hot?",
+    "slow_under_heavy_load": "Does it slow down or freeze mainly during demanding tasks like games, video editing, or video calls?",
+    "disk_space_under_10_percent": "Is your main system drive nearly full (less than 10% free space remaining)?",
+    "disk_usage_near_100_percent": "Does Task Manager or Activity Monitor show Disk usage stuck near 100%?",
+    "ram_usage_near_100_percent": "Does Task Manager or Activity Monitor show Memory (RAM) usage near 90-100%?",
+    "unknown_popups_or_high_cpu": "Are you seeing unexpected pop-ups, browser redirects, or high CPU usage from unfamiliar programs?",
+    "slow_right_after_startup": "Is the computer very sluggish immediately after turning on, before you open your own apps?",
+    "freezes_with_hdd_or_clicks": "Does the whole system freeze for 10-30 seconds at a time on an older mechanical hard drive (HDD)?"
+  },
+  "rules": [
+    {
+      "id": "PS-01",
+      "description": "Loud fans and heat during heavy load indicate thermal throttling.",
+      "if": [
+        {"fact": "fans_loud_and_pc_hot", "value": true},
+        {"fact": "slow_under_heavy_load", "value": true}
+      ],
+      "then": {"fact": "thermal_throttling", "value": true, "cf": 0.91},
+      "source": "Thermal management troubleshooting guide"
+    },
+    {
+      "id": "PS-02",
+      "description": "Nearly full storage combined with 100% disk activity indicates a severe storage bottleneck.",
+      "if": [
+        {"fact": "disk_space_under_10_percent", "value": true},
+        {"fact": "disk_usage_near_100_percent", "value": true}
+      ],
+      "then": {"fact": "storage_bottleneck", "value": true, "cf": 0.88},
+      "source": "Windows/OS performance troubleshooting guide"
+    },
+    {
+      "id": "PS-03",
+      "description": "Near-max RAM usage immediately after boot points to chronic memory pressure.",
+      "if": [
+        {"fact": "ram_usage_near_100_percent", "value": true},
+        {"fact": "slow_right_after_startup", "value": true}
+      ],
+      "then": {"fact": "memory_pressure", "value": true, "cf": 0.84},
+      "source": "OS memory management troubleshooting"
+    },
+    {
+      "id": "PS-04",
+      "description": "Thermal throttling reduces clock speeds due to CPU or GPU overheating.",
+      "if": [
+        {"fact": "thermal_throttling", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "overheating", "cf": 0.93},
+      "source": "Thermal management troubleshooting guide",
+      "fix": [
+        "Clean dust out of intake/exhaust vents and cooling fans with compressed air.",
+        "Use laptops on a hard, flat surface rather than beds or cushions.",
+        "Verify all cooling fans spin freely and replace dried thermal paste if temperatures remain high."
+      ]
+    },
+    {
+      "id": "PS-05",
+      "description": "A severe storage bottleneck with low free space indicates a full system disk.",
+      "if": [
+        {"fact": "storage_bottleneck", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "disk_full", "cf": 0.92},
+      "source": "Windows/OS performance troubleshooting guide",
+      "fix": [
+        "Delete temporary files, old installers, and empty the Recycle Bin/Trash.",
+        "Uninstall unused large applications or move media files to an external/secondary drive.",
+        "Keep at least 15-20% free space on your main OS drive for swap and SSD wear-leveling."
+      ]
+    },
+    {
+      "id": "PS-06",
+      "description": "Very low free space alone can slow down virtual memory and SSD performance.",
+      "if": [
+        {"fact": "disk_space_under_10_percent", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "disk_full", "cf": 0.72},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Free up disk space by running Disk Cleanup or removing large unused files.",
+        "Keep at least 15-20% free space on the system drive."
+      ]
+    },
+    {
+      "id": "PS-07",
+      "description": "Persistent memory pressure at startup points to insufficient RAM or heavy startup programs.",
+      "if": [
+        {"fact": "memory_pressure", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "ram_exhaustion_or_startup_bloat", "cf": 0.87},
+      "source": "OS memory management troubleshooting",
+      "fix": [
+        "Disable unnecessary startup programs in Task Manager / Login Items.",
+        "Close memory-heavy background apps and excess browser tabs.",
+        "Upgrade system RAM if your normal workload consistently exceeds available memory."
+      ]
+    },
+    {
+      "id": "PS-08",
+      "description": "Maxed-out RAM during active workloads also indicates insufficient memory.",
+      "if": [
+        {"fact": "ram_usage_near_100_percent", "value": true},
+        {"fact": "slow_under_heavy_load", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "ram_exhaustion_or_startup_bloat", "cf": 0.76},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Check Task Manager / Activity Monitor for the highest-memory apps and close unused ones.",
+        "Consider upgrading RAM if heavy apps regularly exhaust memory."
+      ]
+    },
+    {
+      "id": "PS-09",
+      "description": "Unexpected pop-ups and unknown high-CPU processes strongly suggest malware.",
+      "if": [
+        {"fact": "unknown_popups_or_high_cpu", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "malware", "cf": 0.85},
+      "source": "Endpoint malware triage guide",
+      "fix": [
+        "Run a full offline scan using Windows Security or a reputable anti-malware tool.",
+        "Remove suspicious browser extensions and recently installed unknown programs.",
+        "Change important passwords from a clean device if malware is found."
+      ]
+    },
+    {
+      "id": "PS-10",
+      "description": "100% disk usage with multi-second freezes on an HDD points to a slow or degrading hard drive.",
+      "if": [
+        {"fact": "disk_usage_near_100_percent", "value": true},
+        {"fact": "freezes_with_hdd_or_clicks", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "slow_or_failing_hdd", "cf": 0.81},
+      "source": "Storage performance troubleshooting",
+      "fix": [
+        "Back up important data right away and check drive health (S.M.A.R.T. status).",
+        "Upgrade the mechanical HDD boot drive to a solid-state drive (SSD) for major speed gains."
+      ]
+    }
+  ]
+}

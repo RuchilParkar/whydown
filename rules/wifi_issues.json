@@ -1,0 +1,139 @@
+{
+  "branch": "wifi_issues",
+  "questions": {
+    "wifi_signal_bars_low": "Does your device show only 1 or 2 Wi-Fi signal bars (or weak signal)?",
+    "far_from_router_or_thick_walls": "Are you far from the router or separated by thick walls, floors, or large metal appliances?",
+    "drops_on_all_devices": "Do other devices on the same Wi-Fi network also disconnect?",
+    "using_24ghz_band": "Are you connected to a 2.4 GHz Wi-Fi network (or do drops happen near microwaves or Bluetooth devices)?",
+    "drops_after_sleep_or_idle": "Does the Wi-Fi mainly disconnect right after your computer wakes from sleep or sits idle?",
+    "wifi_password_rejected": "Does your device ask for the Wi-Fi password again or say 'incorrect password' or 'authentication failed'?",
+    "router_feels_hot_or_reboots": "Does the router feel unusually hot or do its lights blink as if it is restarting when Wi-Fi drops?",
+    "wifi_adapter_disappears": "Does the Wi-Fi icon disappear completely or fail to list any nearby networks until you reboot?"
+  },
+  "rules": [
+    {
+      "id": "WI-01",
+      "description": "Low signal bars combined with distance or obstructions indicates weak RF coverage.",
+      "if": [
+        {"fact": "wifi_signal_bars_low", "value": true},
+        {"fact": "far_from_router_or_thick_walls", "value": true}
+      ],
+      "then": {"fact": "weak_rf_coverage", "value": true, "cf": 0.90},
+      "source": "Wireless LAN troubleshooting guide"
+    },
+    {
+      "id": "WI-02",
+      "description": "All devices dropping while the router overheats or reboots indicates an unstable router radio.",
+      "if": [
+        {"fact": "drops_on_all_devices", "value": true},
+        {"fact": "router_feels_hot_or_reboots", "value": true}
+      ],
+      "then": {"fact": "router_radio_unstable", "value": true, "cf": 0.89},
+      "source": "Router hardware troubleshooting guide"
+    },
+    {
+      "id": "WI-03",
+      "description": "Single-device drops where the Wi-Fi adapter vanishes indicate a client wireless driver or hardware fault.",
+      "if": [
+        {"fact": "drops_on_all_devices", "value": false},
+        {"fact": "wifi_adapter_disappears", "value": true}
+      ],
+      "then": {"fact": "client_wifi_stack_fault", "value": true, "cf": 0.87},
+      "source": "Windows/OS wireless adapter troubleshooting"
+    },
+    {
+      "id": "WI-04",
+      "description": "Weak RF coverage isolated to one device location indicates a localized dead zone.",
+      "if": [
+        {"fact": "weak_rf_coverage", "value": true},
+        {"fact": "drops_on_all_devices", "value": false}
+      ],
+      "then": {"fact": "localized_dead_zone", "value": true, "cf": 0.85},
+      "source": "Wireless LAN troubleshooting guide"
+    },
+    {
+      "id": "WI-05",
+      "description": "Localized dead zone causes repeated drops due to weak Wi-Fi signal.",
+      "if": [
+        {"fact": "localized_dead_zone", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "weak_wifi_signal", "cf": 0.91},
+      "source": "Wireless LAN troubleshooting guide",
+      "fix": [
+        "Place the router in an elevated, central location out in the open.",
+        "Add a Wi-Fi mesh node or wired access point closer to the dead zone.",
+        "Use the 2.4 GHz band for longer range through walls if 5 GHz drops."
+      ]
+    },
+    {
+      "id": "WI-06",
+      "description": "Network-wide drops on the crowded 2.4 GHz band point to channel interference.",
+      "if": [
+        {"fact": "drops_on_all_devices", "value": true},
+        {"fact": "using_24ghz_band", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "wifi_channel_interference", "cf": 0.78},
+      "source": "IEEE 802.11 interference mitigation guide",
+      "fix": [
+        "Switch devices that support it to the 5 GHz Wi-Fi band.",
+        "In router settings, set the 2.4 GHz channel manually to 1, 6, or 11.",
+        "Keep the router away from microwaves, cordless phones, and USB 3.0 hubs."
+      ]
+    },
+    {
+      "id": "WI-07",
+      "description": "Router radio instability is caused by router overheating or failing router hardware.",
+      "if": [
+        {"fact": "router_radio_unstable", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "router_hardware_or_overheating", "cf": 0.90},
+      "source": "Router hardware troubleshooting guide",
+      "fix": [
+        "Move the router out of enclosed cabinets and clear dust from its vents.",
+        "Ensure the power adapter provides the correct voltage and isn't failing.",
+        "Update router firmware or replace the router if random reboots persist."
+      ]
+    },
+    {
+      "id": "WI-08",
+      "description": "Client Wi-Fi stack failures point to a corrupt driver or failing wireless card.",
+      "if": [
+        {"fact": "client_wifi_stack_fault", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "driver_problem", "cf": 0.88},
+      "source": "Windows/OS wireless adapter troubleshooting",
+      "fix": [
+        "Update or reinstall the wireless network adapter driver from the manufacturer's website.",
+        "Run your OS network troubleshooter or reset network settings.",
+        "Test with a USB Wi-Fi dongle if the internal card keeps disappearing."
+      ]
+    },
+    {
+      "id": "WI-09",
+      "description": "Drops occurring only after sleep or idle point to aggressive power-saving settings.",
+      "if": [
+        {"fact": "drops_on_all_devices", "value": false},
+        {"fact": "drops_after_sleep_or_idle", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "wifi_power_saving_disconnect", "cf": 0.81},
+      "source": "Common laptop power-management troubleshooting",
+      "fix": [
+        "In Device Manager -> Wi-Fi Adapter -> Power Management, uncheck 'Allow the computer to turn off this device to save power'.",
+        "Set Wireless Adapter Settings to 'Maximum Performance' in your active power plan."
+      ]
+    },
+    {
+      "id": "WI-10",
+      "description": "Repeated authentication failures indicate a Wi-Fi password or security mode mismatch.",
+      "if": [
+        {"fact": "wifi_password_rejected", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "wifi_auth_mismatch", "cf": 0.84},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Select 'Forget Network' on your device and reconnect by re-entering the Wi-Fi password.",
+        "Confirm the router uses WPA2/WPA3 security compatible with your device."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "branch": "pc_wont_boot",
+  "questions": {
+    "fans_or_lights_turn_on": "When you press the power button, do any fans spin or case/power lights turn on?",
+    "power_outlet_and_cord_tested": "Have you confirmed the wall outlet works and the power cord is firmly plugged in (and the PSU switch is ON)?",
+    "beeps_or_diagnostic_leds": "Do you hear repeated motherboard beep codes or see diagnostic LEDs blinking on the motherboard?",
+    "display_shows_bios_or_logo": "Does anything appear on the monitor (such as the PC brand logo or BIOS text)?",
+    "monitor_cable_and_power_ok": "Is the monitor powered on and firmly plugged into the correct video port?",
+    "os_boot_error_or_loop": "Do you see an error like 'No Bootable Device', 'Operating System Not Found', or an endless loading loop?",
+    "ram_recently_touched_or_bsod": "Was the PC recently moved or upgraded, or did it show memory/blue-screen errors before failing to boot?",
+    "clicking_noise_from_drive": "Do you hear repeated clicking or grinding noises coming from the storage drive inside the PC?"
+  },
+  "rules": [
+    {
+      "id": "PB-01",
+      "description": "No fans or lights despite verified wall power and cables indicates missing internal DC power.",
+      "if": [
+        {"fact": "fans_or_lights_turn_on", "value": false},
+        {"fact": "power_outlet_and_cord_tested", "value": true}
+      ],
+      "then": {"fact": "no_dc_power_delivery", "value": true, "cf": 0.93},
+      "source": "PC hardware no-power diagnostic flow"
+    },
+    {
+      "id": "PB-02",
+      "description": "System powers on physically but shows nothing on screen, indicating a no-POST or display issue.",
+      "if": [
+        {"fact": "fans_or_lights_turn_on", "value": true},
+        {"fact": "display_shows_bios_or_logo", "value": false}
+      ],
+      "then": {"fact": "no_post_video", "value": true, "cf": 0.88},
+      "source": "PC POST troubleshooting guide"
+    },
+    {
+      "id": "PB-03",
+      "description": "Fans spin and BIOS/logo appears, confirming POST succeeded.",
+      "if": [
+        {"fact": "fans_or_lights_turn_on", "value": true},
+        {"fact": "display_shows_bios_or_logo", "value": true}
+      ],
+      "then": {"fact": "post_passed", "value": true, "cf": 0.92},
+      "source": "PC POST troubleshooting guide"
+    },
+    {
+      "id": "PB-04",
+      "description": "No-POST video with a verified monitor points to an internal hardware POST failure.",
+      "if": [
+        {"fact": "no_post_video", "value": true},
+        {"fact": "monitor_cable_and_power_ok", "value": true}
+      ],
+      "then": {"fact": "internal_post_failure", "value": true, "cf": 0.86},
+      "source": "PC POST troubleshooting guide"
+    },
+    {
+      "id": "PB-05",
+      "description": "Lack of internal DC power with good AC input strongly indicates a PSU failure.",
+      "if": [
+        {"fact": "no_dc_power_delivery", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "psu_failure", "cf": 0.92},
+      "source": "PC hardware no-power diagnostic flow",
+      "fix": [
+        "Turn off the PSU, unplug it, and verify the 24-pin motherboard and 8-pin CPU power cables are seated.",
+        "Test the power supply with a PSU tester or swap in a known working PSU.",
+        "Replace the power supply unit if it fails to power on under test."
+      ]
+    },
+    {
+      "id": "PB-06",
+      "description": "Untested outlet or loose power cord is a common simple cause of a dead PC.",
+      "if": [
+        {"fact": "fans_or_lights_turn_on", "value": false},
+        {"fact": "power_outlet_and_cord_tested", "value": false}
+      ],
+      "then": {"fact": "fault", "value": "power_cord_or_outlet_issue", "cf": 0.89},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Test the wall outlet with a lamp or phone charger, and bypass faulty surge strips.",
+        "Firmly push the AC power cord into the back of the PC and flip the PSU I/O switch to 'I' (On)."
+      ]
+    },
+    {
+      "id": "PB-07",
+      "description": "PC powers on with no display while the monitor connection has not been confirmed.",
+      "if": [
+        {"fact": "no_post_video", "value": true},
+        {"fact": "monitor_cable_and_power_ok", "value": false}
+      ],
+      "then": {"fact": "fault", "value": "monitor_or_display_cable_issue", "cf": 0.87},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Confirm the monitor power LED is on and the correct input source (HDMI/DisplayPort) is selected.",
+        "Plug the display cable into the dedicated graphics card port rather than an inactive motherboard port.",
+        "Reseat or swap the HDMI/DisplayPort cable."
+      ]
+    },
+    {
+      "id": "PB-08",
+      "description": "Internal POST failure accompanied by beep codes or diagnostic LEDs points to a RAM fault.",
+      "if": [
+        {"fact": "internal_post_failure", "value": true},
+        {"fact": "beeps_or_diagnostic_leds", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "ram_fault", "cf": 0.89},
+      "source": "Motherboard POST code reference",
+      "fix": [
+        "Power off and unplug the PC, then remove and firmly reseat all RAM sticks.",
+        "Boot with a single RAM stick at a time to identify a faulty module or slot.",
+        "Look up the motherboard beep/LED pattern in the manual to confirm memory errors."
+      ]
+    },
+    {
+      "id": "PB-09",
+      "description": "Internal POST failure after moving the PC or prior memory crashes also suggests a RAM fault.",
+      "if": [
+        {"fact": "internal_post_failure", "value": true},
+        {"fact": "ram_recently_touched_or_bsod", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "ram_fault", "cf": 0.75},
+      "source": "Common hardware troubleshooting practice",
+      "fix": [
+        "Power off and unplug the PC, then reseat the RAM modules firmly until both latches click.",
+        "Test one RAM module at a time in the primary slot."
+      ]
+    },
+    {
+      "id": "PB-10",
+      "description": "Passing POST followed by boot device or OS errors indicates a corrupted OS or bootloader.",
+      "if": [
+        {"fact": "post_passed", "value": true},
+        {"fact": "os_boot_error_or_loop", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "corrupted_os_or_bootloader", "cf": 0.84},
+      "source": "OS boot recovery guide",
+      "fix": [
+        "Check BIOS/UEFI boot order to make sure the OS drive is selected first.",
+        "Boot from OS installation/recovery media and run Startup Repair or bootloader repair.",
+        "Back up data via a live USB before reinstalling the OS if repair fails."
+      ]
+    },
+    {
+      "id": "PB-11",
+      "description": "Clicking sounds from the drive after POST indicate physical storage drive failure.",
+      "if": [
+        {"fact": "post_passed", "value": true},
+        {"fact": "clicking_noise_from_drive", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "failing_storage_drive", "cf": 0.91},
+      "source": "Storage hardware failure diagnostics",
+      "fix": [
+        "Stop repeated boot attempts immediately to avoid further mechanical damage.",
+        "Back up critical files using another PC or a live recovery USB if the drive still mounts.",
+        "Replace the failing HDD with an SSD and restore or reinstall the operating system."
+      ]
+    }
+  ]
+}

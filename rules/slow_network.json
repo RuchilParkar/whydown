@@ -1,0 +1,133 @@
+{
+  "branch": "slow_network",
+  "questions": {
+    "other_devices_also_slow": "Are other phones or computers on the same network also running slowly?",
+    "heavy_downloads_or_streams": "Is anyone on your network downloading large files, updating games, or streaming high-definition video right now?",
+    "slow_at_peak_hours": "Does the slowdown mostly happen during evening peak hours (around 7 PM to 11 PM)?",
+    "using_vpn_or_proxy": "Are you currently connected through a VPN or proxy service?",
+    "faster_near_router_or_wired": "Does the speed improve noticeably if you move right next to the router or plug in an Ethernet cable?",
+    "high_packet_loss_or_latency": "Do video calls stutter or drop frames, or do web pages pause for several seconds before starting to load?",
+    "many_browser_tabs_or_apps": "Do you have many browser tabs, cloud backups (like OneDrive or Google Drive), or background sync apps open on this device?",
+    "router_not_restarted_recently": "Has it been several weeks or months since your router was last restarted?"
+  },
+  "rules": [
+    {
+      "id": "SN-01",
+      "description": "Slow speeds across all devices even near the router indicates a shared upstream bottleneck.",
+      "if": [
+        {"fact": "other_devices_also_slow", "value": true},
+        {"fact": "faster_near_router_or_wired", "value": false}
+      ],
+      "then": {"fact": "shared_upstream_bottleneck", "value": true, "cf": 0.86},
+      "source": "Common network performance troubleshooting"
+    },
+    {
+      "id": "SN-02",
+      "description": "Shared bottleneck combined with heavy traffic suggests local bandwidth saturation.",
+      "if": [
+        {"fact": "shared_upstream_bottleneck", "value": true},
+        {"fact": "heavy_downloads_or_streams", "value": true}
+      ],
+      "then": {"fact": "local_bandwidth_hog", "value": true, "cf": 0.88},
+      "source": "Residential QoS and bandwidth guide"
+    },
+    {
+      "id": "SN-03",
+      "description": "Stuttering or latency isolated to one device points to a client-side bottleneck.",
+      "if": [
+        {"fact": "other_devices_also_slow", "value": false},
+        {"fact": "high_packet_loss_or_latency", "value": true}
+      ],
+      "then": {"fact": "single_device_slowdown", "value": true, "cf": 0.80},
+      "source": "Common network performance troubleshooting"
+    },
+    {
+      "id": "SN-04",
+      "description": "Active large downloads or streams are saturating the available internet bandwidth.",
+      "if": [
+        {"fact": "local_bandwidth_hog", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "bandwidth_saturation", "cf": 0.89},
+      "source": "Residential QoS and bandwidth guide",
+      "fix": [
+        "Pause large downloads, cloud backups, or game updates while browsing or on calls.",
+        "Enable QoS (Quality of Service) on your router to prioritize video calls and browsing.",
+        "Schedule large OS or game updates for overnight hours."
+      ]
+    },
+    {
+      "id": "SN-05",
+      "description": "Network-wide slowdowns concentrated in evening hours indicate ISP congestion or throttling.",
+      "if": [
+        {"fact": "shared_upstream_bottleneck", "value": true},
+        {"fact": "slow_at_peak_hours", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "isp_congestion_or_throttling", "cf": 0.77},
+      "source": "ISP broadband performance diagnostics",
+      "fix": [
+        "Run a speed test during off-peak and peak hours and save the results.",
+        "Try switching to a different DNS provider or checking if your plan has a data cap.",
+        "Report consistent peak-hour slowdowns to your ISP."
+      ]
+    },
+    {
+      "id": "SN-06",
+      "description": "A VPN or proxy adds routing hops and encryption overhead to a single device.",
+      "if": [
+        {"fact": "single_device_slowdown", "value": true},
+        {"fact": "using_vpn_or_proxy", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "vpn_or_proxy_overhead", "cf": 0.84},
+      "source": "Enterprise and consumer VPN troubleshooting",
+      "fix": [
+        "Temporarily disconnect the VPN or switch to a geographically closer VPN server.",
+        "Use a faster protocol such as WireGuard if supported by your VPN client.",
+        "Disable unnecessary system proxy settings in network preferences."
+      ]
+    },
+    {
+      "id": "SN-07",
+      "description": "Speed improving next to the router points to weak Wi-Fi throughput on this device.",
+      "if": [
+        {"fact": "other_devices_also_slow", "value": false},
+        {"fact": "faster_near_router_or_wired", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "weak_wifi_throughput", "cf": 0.85},
+      "source": "Wireless LAN troubleshooting guide",
+      "fix": [
+        "Move closer to the router or switch from 2.4 GHz to 5 GHz if within range.",
+        "Use an Ethernet cable for stationary desktops or gaming/streaming setups.",
+        "Reposition the router away from walls and large metal objects."
+      ]
+    },
+    {
+      "id": "SN-08",
+      "description": "Heavy local background sync apps or excessive browser tabs can throttle network responsiveness.",
+      "if": [
+        {"fact": "other_devices_also_slow", "value": false},
+        {"fact": "many_browser_tabs_or_apps", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "background_sync_saturation", "cf": 0.71},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Close unused browser tabs and quit unneeded background updaters.",
+        "Pause cloud sync clients (OneDrive, Dropbox, Google Drive) temporarily.",
+        "Limit upload/download bandwidth inside sync app settings."
+      ]
+    },
+    {
+      "id": "SN-09",
+      "description": "Long router uptime can cause stale routing tables or buffer bloat.",
+      "if": [
+        {"fact": "shared_upstream_bottleneck", "value": true},
+        {"fact": "router_not_restarted_recently", "value": true}
+      ],
+      "then": {"fact": "fault", "value": "router_buffer_bloat", "cf": 0.65},
+      "source": "Common troubleshooting practice",
+      "fix": [
+        "Unplug your router for 30 seconds and plug it back in.",
+        "Check for and install any pending router firmware updates."
+      ]
+    }
+  ]
+}
